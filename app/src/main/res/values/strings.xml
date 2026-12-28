@@ -738,6 +738,12 @@
     <string name="background_update_app">App update notification</string>
     <string name="background_update_packages">Package update notifications</string>
     <string name="lyrics">Lyrics</string>
+    <string name="play">Play</string>
+    <string name="close">Close</string>
+    <string name="no_media_file">No media file found</string>
+    <string name="no_subtitles">No subtitles for this file</string>
+    <string name="invalid_subtitle">Could not read the subtitle file</string>
+    <string name="no_lyrics_found">No lyrics found</string>
     <string name="embed_lyrics">Embed lyrics</string>
     <string name="save_lrc_file">Save .lrc file</string>
     <string name="lyrics_offset">Offset</string>

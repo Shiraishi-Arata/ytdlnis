@@ -73,6 +73,16 @@ class LyricsUtil(private val context: Context) {
         return Match(lyricsOf(json), json.optString("query"))
     }
 
+    /** Lyrics for a file that is not a DownloadItem, e.g. a finished download played from history. */
+    fun forSong(title: String, artist: String, durationMs: Long, url: String): Match {
+        val args = mutableListOf("find", "--title", title, "--artist", artist,
+            "--duration", (durationMs / 1000).toString(),
+            "--order", order.joinToString(",") { it.key }, "--level", wantedLevel.key)
+        videoId(url)?.let { args += listOf("--video", it) }
+        val json = run(*args.toTypedArray())
+        return Match(lyricsOf(json), json.optString("query"))
+    }
+
     companion object {
         const val ORDER_KEY = "lyrics_providers"
 

@@ -76,6 +76,8 @@ import com.deniscerri.ytdl.database.viewmodel.HistoryViewModel
 import com.deniscerri.ytdl.database.viewmodel.YTDLPViewModel
 import com.deniscerri.ytdl.ui.downloadcard.VideoCutListener
 import com.deniscerri.ytdl.ui.downloadcard.crop.VideoCropListener
+import com.deniscerri.ytdl.ui.player.LyricsDialog
+import com.deniscerri.ytdl.ui.player.PlayerActivity
 import com.deniscerri.ytdl.util.Extensions.calculateNextTimeForObserving
 import com.deniscerri.ytdl.util.Extensions.isYoutubeURL
 import com.deniscerri.ytdl.util.Extensions.createBadge
@@ -601,7 +603,44 @@ object UiUtil {
         timepicker.show(fragmentManager, "timepicker")
     }
 
-    fun showDownloadItemDetailsCard(
+    private fun parseDurationMs(value: String): Long {
+    val parts = value.split(":").mapNotNull { it.trim().toLongOrNull() }
+    return when (parts.size) {
+        0 -> 0L
+        1 -> parts[0] * 1000L
+        2 -> parts[0] * 60_000L + parts[1] * 1000L
+        else -> parts[0] * 3_600_000L + parts[1] * 60_000L + parts[2] * 1000L
+    }
+}
+
+fun openPlayer(
+    context: Context,
+    paths: List<String>,
+    title: String,
+    author: String,
+    type: DownloadType,
+    url: String,
+    durationMs: Long
+) {
+    val intent = Intent(context, PlayerActivity::class.java)
+        .putStringArrayListExtra(PlayerActivity.EXTRA_PATHS, ArrayList(paths))
+        .putExtra(PlayerActivity.EXTRA_TITLE, title)
+        .putExtra(PlayerActivity.EXTRA_AUTHOR, author)
+        .putExtra(
+            PlayerActivity.EXTRA_TYPE,
+            if (type == DownloadType.audio) PlayerActivity.TYPE_AUDIO else PlayerActivity.TYPE_VIDEO
+        )
+        .putExtra(PlayerActivity.EXTRA_URL, url)
+        .putExtra(PlayerActivity.EXTRA_DURATION_MS, durationMs)
+    if (context is Activity) context.startActivity(intent)
+    else context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+private fun showHistoryLyrics(context: Activity, item: HistoryItem) {
+    LyricsDialog.show(context, item.title, item.author, parseDurationMs(item.duration), item.url)
+}
+
+fun showDownloadItemDetailsCard(
         item: DownloadItem,
         context: Activity,
         status: DownloadRepository.Status,
@@ -728,6 +767,8 @@ object UiUtil {
         }
         val openFile = bottomSheet.findViewById<Button>(R.id.bottomsheet_open_file_button)
         openFile!!.visibility = View.GONE
+        bottomSheet.findViewById<Button>(R.id.bottomsheet_play_button)?.visibility = View.GONE
+        bottomSheet.findViewById<Button>(R.id.bottomsheet_lyrics_button)?.visibility = View.GONE
 
         val download = bottomSheet.findViewById<Button>(R.id.bottomsheet_redownload_button)
         download?.tag = item.id
@@ -952,6 +993,17 @@ object UiUtil {
         openFile.setOnClickListener{
             openOrShareFiles(context, item.downloadPath, true)
         }
+
+        val play = bottomSheet.findViewById<Button>(R.id.bottomsheet_play_button)
+        val lyrics = bottomSheet.findViewById<Button>(R.id.bottomsheet_lyrics_button)
+        val playable = isPresent && (item.type == DownloadType.audio || item.type == DownloadType.video) &&
+            item.downloadPath.any { FileUtil.exists(it) }
+        play?.visibility = if (playable) View.VISIBLE else View.GONE
+        play?.setOnClickListener {
+            openPlayer(context, item.downloadPath, item.title, item.author, item.type, item.url, parseDurationMs(item.duration))
+        }
+        lyrics?.visibility = if (playable && item.type == DownloadType.audio) View.VISIBLE else View.GONE
+        lyrics?.setOnClickListener { showHistoryLyrics(context, item) }
 
         val redownload = bottomSheet.findViewById<Button>(R.id.bottomsheet_redownload_button)
         redownload!!.tag = item.id

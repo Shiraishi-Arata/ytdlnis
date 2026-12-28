@@ -79,6 +79,10 @@
 
         </activity>
         <activity
+            android:name=".ui.player.PlayerActivity"
+            android:exported="false"
+            android:screenOrientation="sensor" />
+        <activity
             android:name=".receiver.ShareActivity"
             android:configChanges="smallestScreenSize|layoutDirection|locale|orientation|screenSize"
             android:excludeFromRecents="true"

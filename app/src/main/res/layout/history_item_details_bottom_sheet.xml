@@ -218,8 +218,13 @@
             android:textSize="15sp"
             app:icon="@drawable/ic_link" />
 
-        <LinearLayout
+        <HorizontalScrollView
             android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:gravity="end"
@@ -250,6 +255,30 @@
                 />
 
             <Button
+                style="@style/Widget.App.Button.ElevatedButton.Flat"
+                android:id="@+id/bottomsheet_play_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/play"
+                android:outlineProvider="none"
+                android:stateListAnimator="@null"
+                android:layout_marginEnd="10dp"
+                app:icon="@drawable/ic_open_file"
+                />
+
+            <Button
+                style="@style/Widget.App.Button.ElevatedButton.Flat"
+                android:id="@+id/bottomsheet_lyrics_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/lyrics"
+                android:outlineProvider="none"
+                android:stateListAnimator="@null"
+                android:layout_marginEnd="10dp"
+                app:icon="@drawable/ic_open_file"
+                />
+
+            <Button
                 android:id="@+id/bottomsheet_redownload_button"
                 style="@style/Widget.App.Button.ElevatedButton.Flat"
                 android:layout_width="wrap_content"
@@ -261,6 +290,8 @@
                 app:icon="@drawable/ic_refresh" />
 
         </LinearLayout>
+
+        </HorizontalScrollView>
 
     </LinearLayout>
 
