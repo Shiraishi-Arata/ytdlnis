@@ -278,3 +278,54 @@ dependencies {
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'
 }
+
+// Android 6 (API 23) needs the pwritev compat shim injected into the release
+// APK. Run: ./gradlew assembleGithubRelease patchAndroid6Apks
+tasks.register("patchAndroid6Apks") {
+    dependsOn("assembleGithubRelease")
+    doLast {
+        def shimDir = rootProject.file("build/shim")
+        def shim = new File(shimDir, "libpwritev_compat.so")
+        if (!shim.exists()) {
+            project.exec {
+                commandLine(
+                    "bash",
+                    rootProject.file("tools/shim/build_shim.sh").absolutePath,
+                    shimDir.absolutePath
+                )
+            }
+        }
+
+        def signing = android.signingConfigs.debug
+        def keystore = signing.storeFile
+        if (keystore == null) throw GradleException("No signing keystore for patchAndroid6Apks")
+        def outDir = rootProject.file("dist")
+        outDir.mkdirs()
+        def versionName = android.defaultConfig.versionName as String
+        def artifacts = [
+            ["YTDLnis-$versionName-arm64-v8a-release-github.apk",
+             "YTDLnis-$versionName-arm64-v8a-release-github-android6-player.apk"],
+            ["YTDLnis-$versionName-universal-release-github.apk",
+             "YTDLnis-$versionName-universal-release-github-android6-player.apk"]
+        ]
+        artifacts.each { artifact ->
+            def inputName = artifact[0]
+            def outputName = artifact[1]
+            def input = layout.buildDirectory.file("outputs/apk/github/release/$inputName").get().asFile
+            def output = new File(outDir, outputName)
+            project.exec {
+                commandLine(
+                    "bash",
+                    rootProject.file("tools/shim/patch_apk.sh").absolutePath,
+                    input.absolutePath,
+                    output.absolutePath,
+                    shim.absolutePath,
+                    keystore.absolutePath,
+                    signing.storePassword ?: "android",
+                    signing.keyAlias ?: "androiddebugkey",
+                    signing.keyPassword ?: "android"
+                )
+            }
+        }
+    }
+}

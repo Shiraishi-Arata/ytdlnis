@@ -1,0 +1,17 @@
+LIBC_N {
+    global:
+        lockf;
+        preadv;
+        pwritev;
+        getgrgid_r;
+        getgrnam_r;
+        if_nameindex;
+        if_freenameindex;
+        getifaddrs;
+        freeifaddrs;
+        fopen64;
+        ftello64;
+        fseeko64;
+    local:
+        *;
+};
