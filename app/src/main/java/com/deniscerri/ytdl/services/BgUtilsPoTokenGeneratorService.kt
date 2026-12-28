@@ -68,7 +68,7 @@ class BgUtilsPoTokenGeneratorService : Service() {
         if (intent?.action == "ACTION_EXIT") {
             BgUtilsPoTokenGeneratorUtil.resetState()
             runtimeManager.destroyProcessById(currentRunningProcess)
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopForegroundCompat()
             stopSelf()
             return START_NOT_STICKY
         }
@@ -111,7 +111,7 @@ class BgUtilsPoTokenGeneratorService : Service() {
                 // the server process died on its own (crash, killed by the system) or finished.
                 // forget the active job count so the next acquireServer starts it again instead of assuming it is running
                 BgUtilsPoTokenGeneratorUtil.resetState()
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopForegroundCompat()
                 stopSelf()
             }
         }
@@ -155,5 +155,14 @@ class BgUtilsPoTokenGeneratorService : Service() {
             description = "Notification for BgUtils POT Generator Server"
         }
         notificationManager.createNotificationChannel(channel)
+    }
+
+    @Suppress("DEPRECATION", "InlinedApi")
+    private fun stopForegroundCompat() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            stopForeground(true)
+        }
     }
 }

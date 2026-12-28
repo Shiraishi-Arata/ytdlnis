@@ -2,6 +2,7 @@ package com.deniscerri.ytdl.ui.more.settings
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceManager
@@ -47,8 +48,22 @@ object SettingsRegistry {
 
     fun indexAll(context: Context): List<SearchSettingsItem> {
         val manager = PreferenceManager(context)
-        val enContext = if (context.resources.configuration.locales[0].language == Locale.ENGLISH.language) null
-            else context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.ENGLISH) })
+        val config = Configuration(context.resources.configuration)
+        val currentLanguage: String = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            config.locales[0].language
+        } else {
+            @Suppress("DEPRECATION")
+            config.locale.language
+        }
+        val enContext = if (currentLanguage == Locale.ENGLISH.language) null else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                config.setLocale(Locale.ENGLISH)
+            } else {
+                @Suppress("DEPRECATION")
+                config.locale = Locale.ENGLISH
+            }
+            context.createConfigurationContext(config)
+        }
         val results = mutableListOf<SearchSettingsItem>()
 
         xmlToModule.forEach { (xmlRes, module) ->

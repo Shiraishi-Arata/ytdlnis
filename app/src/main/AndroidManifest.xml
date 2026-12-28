@@ -2,6 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Dependencies that declare minSdk 24 (native-only tool wrappers plus
+         Termux/Shizuku/WebView libs used by optional features). Override the
+         merge check so the APK can be installed on API 23 (Android 6.0). -->
+    <uses-sdk
+        android:minSdkVersion="23"
+        tools:overrideLibrary="com.deniscerri.ytdl.bash.library,com.deniscerri.ytdl.python.library,com.deniscerri.ytdl.ffmpeg.library,com.deniscerri.ytdl.aria2c.library,rikka.shizuku.api,androidx.webkit,com.termux.view,com.termux.shared,com.termux.terminal" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission

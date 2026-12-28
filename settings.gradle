@@ -16,4 +16,6 @@ dependencyResolutionManagement {
 }
 rootProject.name = "YTDLnis"
 
-include ':common', ':app', ':library', ':ffmpeg'
+// Upstream also lists :common/:library/:ffmpeg, but those directories are not
+// present in this checkout and :app has no dependencies on them.
+include ':app'
