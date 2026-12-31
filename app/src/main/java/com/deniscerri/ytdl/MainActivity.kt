@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.CheckBox
 import android.widget.TextView
@@ -48,6 +49,7 @@ import com.deniscerri.ytdl.ui.home.HomeFragment
 import com.deniscerri.ytdl.ui.downloads.DownloadQueueMainFragment
 import com.deniscerri.ytdl.ui.downloads.HistoryFragment
 import com.deniscerri.ytdl.ui.more.settings.SettingsActivity
+import com.deniscerri.ytdl.ui.player.MiniPlayerView
 import com.deniscerri.ytdl.ui.welcome.WelcomeActivity
 import com.deniscerri.ytdl.work.background.UpdateCheckWorker
 import com.deniscerri.ytdl.util.ApkInstallUtil
@@ -94,6 +96,9 @@ class MainActivity : BaseActivity() {
     private lateinit var navHostFragment : NavHostFragment
     private lateinit var navController : NavController
     private var loadingRuntimeDialog: androidx.appcompat.app.AlertDialog? = null
+    private var miniPlayerView: MiniPlayerView? = null
+    private var miniFrameLayout: View? = null
+    private var miniBaseFramePadding = 0
 
     lateinit var installLauncher: ActivityResultLauncher<Intent>
         private set
@@ -301,8 +306,70 @@ class MainActivity : BaseActivity() {
         val intent = intent
         handleIntents(intent)
 
+        setupMiniPlayer()
         callAutoUpdates(firstRun = intent.getBooleanExtra(WelcomeActivity.EXTRA_FROM_WELCOME, false))
         UpdateCheckWorker.sync(applicationContext)
+    }
+
+    private fun setupMiniPlayer() {
+        val contentRoot = findViewById<ViewGroup>(android.R.id.content)
+        val rootView = (contentRoot.getChildAt(0) as? ConstraintLayout)
+            ?: (contentRoot as? ConstraintLayout)
+            ?: return
+        val mini = MiniPlayerView(this)
+        val params = ConstraintLayout.LayoutParams(
+            0,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+            endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+            bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+            marginStart = miniDp(10)
+            marginEnd = miniDp(10)
+            bottomMargin = miniDp(10)
+        }
+        rootView.addView(mini, params)
+        miniPlayerView = mini
+        val frame = findViewById<View>(R.id.frame_layout)
+        miniFrameLayout = frame
+        miniBaseFramePadding = frame.paddingBottom
+        mini.onVisibilityChanged = { visible -> updateMiniPlayerLayout(visible) }
+        navigationBarView?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updateMiniPlayerLayout()
+        }
+        rootView.post { updateMiniPlayerLayout() }
+    }
+
+    private fun updateMiniPlayerLayout(visibleOverride: Boolean? = null) {
+        val mini = miniPlayerView ?: return
+        val visible = visibleOverride ?: (mini.visibility == View.VISIBLE)
+        val nav = navigationBarView
+        val navVisible = nav != null && nav.visibility == View.VISIBLE && nav.height > 0
+        val targetMargin = (if (navVisible) nav.height else 0) + miniDp(8)
+        val lp = mini.layoutParams as? ConstraintLayout.LayoutParams
+        if (lp != null && lp.bottomMargin != targetMargin) {
+            lp.bottomMargin = targetMargin
+            mini.layoutParams = lp
+        }
+        val frame = miniFrameLayout ?: return
+        val extra = if (visible) mini.height.coerceAtLeast(miniDp(66)) + miniDp(12) else 0
+        val targetPadding = miniBaseFramePadding + extra
+        if (frame.paddingBottom != targetPadding) {
+            frame.setPadding(frame.paddingLeft, frame.paddingTop, frame.paddingRight, targetPadding)
+        }
+    }
+
+    private fun miniDp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    override fun onStart() {
+        super.onStart()
+        miniPlayerView?.connect()
+    }
+
+    override fun onStop() {
+        miniPlayerView?.disconnect()
+        super.onStop()
     }
     override fun onSaveInstanceState(savedInstanceState: Bundle) {
         super.onSaveInstanceState(savedInstanceState)

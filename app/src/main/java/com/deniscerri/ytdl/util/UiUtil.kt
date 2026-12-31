@@ -78,6 +78,8 @@ import com.deniscerri.ytdl.ui.downloadcard.VideoCutListener
 import com.deniscerri.ytdl.ui.downloadcard.crop.VideoCropListener
 import com.deniscerri.ytdl.ui.player.LyricsDialog
 import com.deniscerri.ytdl.ui.player.PlayerActivity
+import com.deniscerri.ytdl.ui.player.PlayerMedia
+import com.deniscerri.ytdl.ui.player.PlayerMediaFactory
 import com.deniscerri.ytdl.util.Extensions.calculateNextTimeForObserving
 import com.deniscerri.ytdl.util.Extensions.isYoutubeURL
 import com.deniscerri.ytdl.util.Extensions.createBadge
@@ -613,6 +615,27 @@ object UiUtil {
     }
 }
 
+fun openPlayerQueue(
+    context: Context,
+    queue: List<PlayerMedia>,
+    startIndex: Int = 0
+) {
+    if (queue.isEmpty()) return
+    val start = startIndex.coerceIn(0, queue.size - 1)
+    val first = queue[start]
+    val intent = Intent(context, PlayerActivity::class.java)
+        .putParcelableArrayListExtra(PlayerActivity.EXTRA_QUEUE, ArrayList(queue))
+        .putExtra(PlayerActivity.EXTRA_START_INDEX, start)
+        .putStringArrayListExtra(PlayerActivity.EXTRA_PATHS, arrayListOf(first.mediaPath))
+        .putExtra(PlayerActivity.EXTRA_TITLE, first.title)
+        .putExtra(PlayerActivity.EXTRA_AUTHOR, first.author)
+        .putExtra(PlayerActivity.EXTRA_TYPE, first.type)
+        .putExtra(PlayerActivity.EXTRA_URL, first.url)
+        .putExtra(PlayerActivity.EXTRA_DURATION_MS, first.durationMs)
+    if (context is Activity) context.startActivity(intent)
+    else context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
 fun openPlayer(
     context: Context,
     paths: List<String>,
@@ -622,14 +645,17 @@ fun openPlayer(
     url: String,
     durationMs: Long
 ) {
+    val mediaType = if (type == DownloadType.audio) PlayerActivity.TYPE_AUDIO else PlayerActivity.TYPE_VIDEO
+    val media = PlayerMediaFactory.fromLegacy(paths, title, author, mediaType, url, durationMs)
+    if (media != null) {
+        openPlayerQueue(context, listOf(media), 0)
+        return
+    }
     val intent = Intent(context, PlayerActivity::class.java)
         .putStringArrayListExtra(PlayerActivity.EXTRA_PATHS, ArrayList(paths))
         .putExtra(PlayerActivity.EXTRA_TITLE, title)
         .putExtra(PlayerActivity.EXTRA_AUTHOR, author)
-        .putExtra(
-            PlayerActivity.EXTRA_TYPE,
-            if (type == DownloadType.audio) PlayerActivity.TYPE_AUDIO else PlayerActivity.TYPE_VIDEO
-        )
+        .putExtra(PlayerActivity.EXTRA_TYPE, mediaType)
         .putExtra(PlayerActivity.EXTRA_URL, url)
         .putExtra(PlayerActivity.EXTRA_DURATION_MS, durationMs)
     if (context is Activity) context.startActivity(intent)
@@ -852,6 +878,7 @@ fun showDownloadItemDetailsCard(
         removeItem: (item:HistoryItem, removeFiles: Boolean) -> Unit,
         redownloadItem: (HistoryItem) -> Unit,
         redownloadShowDownloadCard: (HistoryItem) -> Unit,
+        queueProvider: (() -> List<HistoryItem>)? = null,
     ){
         val bottomSheet = BottomSheetDialog(context)
         bottomSheet.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -1000,7 +1027,25 @@ fun showDownloadItemDetailsCard(
             item.downloadPath.any { FileUtil.exists(it) }
         play?.visibility = if (playable) View.VISIBLE else View.GONE
         play?.setOnClickListener {
-            openPlayer(context, item.downloadPath, item.title, item.author, item.type, item.url, parseDurationMs(item.duration))
+            bottomSheet.dismiss()
+            val clicked = PlayerMediaFactory.fromHistoryItem(item)
+            if (clicked == null) {
+                openPlayer(context, item.downloadPath, item.title, item.author, item.type, item.url, parseDurationMs(item.duration))
+            } else {
+                val queue = (queueProvider?.invoke().orEmpty())
+                    .mapNotNull { PlayerMediaFactory.fromHistoryItem(it) }
+                    .filter { it.type == clicked.type }
+                    .toMutableList()
+                var start = queue.indexOfFirst { it.sourceId == item.id && it.sourceId >= 0 }
+                if (start < 0) start = queue.indexOfFirst { it.mediaPath == clicked.mediaPath }
+                if (start < 0) {
+                    if (!queue.any { it.mediaPath == clicked.mediaPath && it.sourceId == clicked.sourceId }) {
+                        queue.add(0, clicked)
+                    }
+                    start = 0
+                }
+                openPlayerQueue(context, queue, start)
+            }
         }
         lyrics?.visibility = if (playable && item.type == DownloadType.audio) View.VISIBLE else View.GONE
         lyrics?.setOnClickListener { showHistoryLyrics(context, item) }

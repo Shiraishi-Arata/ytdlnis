@@ -149,6 +149,22 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** IDs of the history list currently shown, optionally restricted to one media type. */
+    fun getCurrentFilteredIDs(typeOverride: String? = null): List<Long> {
+        return repository.getFilteredIDs(
+            queryFilter.value,
+            typeOverride ?: typeFilter.value,
+            websiteFilter.value,
+            sortType.value,
+            sortOrder.value,
+            statusFilter.value
+        )
+    }
+
+    fun getItemsByIDs(ids: List<Long>): List<HistoryItem> {
+        return repository.getItemsByIDs(ids)
+    }
+
     fun getItemIDsNotPresentIn(not: List<Long>) : List<Long> {
         val ids = repository.getFilteredIDs(queryFilter.value, typeFilter.value, websiteFilter.value, sortType.value, sortOrder.value, statusFilter.value)
         return ids.filter { !not.contains(it) }

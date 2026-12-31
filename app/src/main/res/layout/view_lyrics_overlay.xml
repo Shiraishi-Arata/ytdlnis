@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/lyrics_overlay_root"
+    android:layout_width="320dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_player_lyrics_overlay"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp">
+
+    <View
+        android:layout_width="4dp"
+        android:layout_height="48dp"
+        android:background="@color/player_accent" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/overlay_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.1"
+            android:maxLines="1"
+            android:textColor="@color/player_accent"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/overlay_prev"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#66FFFFFF"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/overlay_current"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="2"
+            android:textColor="@color/player_text"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/overlay_next"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#80FFFFFF"
+            android:textSize="12sp" />
+
+        <com.deniscerri.ytdl.ui.player.MiniProgressBar
+            android:id="@+id/overlay_progress"
+            android:layout_width="match_parent"
+            android:layout_height="10dp"
+            android:layout_marginTop="6dp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/overlay_close"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_player_icon_button"
+        android:contentDescription="@string/player_close_overlay"
+        android:padding="7dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_player_close"
+        android:tint="#B3FFFFFF" />
+
+</LinearLayout>

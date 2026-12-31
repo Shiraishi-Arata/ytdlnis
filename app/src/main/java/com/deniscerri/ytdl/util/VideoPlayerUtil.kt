@@ -42,7 +42,7 @@ object VideoPlayerUtil {
     }
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    fun buildPlayer(context: Context) : ExoPlayer {
+    fun buildPlayer(context: Context, handleAudioFocus: Boolean = false) : ExoPlayer {
         val dataSourceFactory = DefaultDataSource.Factory(context)
         val audioAttributes = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
@@ -66,7 +66,7 @@ object VideoPlayerUtil {
             .setTrackSelector(DefaultTrackSelector(context))
             .setHandleAudioBecomingNoisy(true)
             .setLoadControl(loadControl)
-            .setAudioAttributes(audioAttributes, false)
+            .setAudioAttributes(audioAttributes, handleAudioFocus)
             .build()
             .apply {
                 skipSilenceEnabled = false

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="PlayerOverlayDialog" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:colorAccent">@color/player_accent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="PlayerTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/player_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
+        <item name="colorAccent">@color/player_accent</item>
+    </style>
+
+    <style name="PlayerChipLabel">
+        <item name="android:textColor">@color/player_text_secondary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="PlayerSectionLabel">
+        <item name="android:textColor">@color/player_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="PlayerSheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/player_sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/player_sheet_out</item>
+    </style>
+
+    <style name="PlayerPanelAnimation">
+        <item name="android:windowEnterAnimation">@anim/player_panel_in</item>
+        <item name="android:windowExitAnimation">@anim/player_panel_out</item>
+    </style>
+</resources>

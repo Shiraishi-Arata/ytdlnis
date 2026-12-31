@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="player_bg">#05070F</color>
+    <color name="player_bg_panel">#F20A0E1B</color>
+    <color name="player_bg_dialog">#F2131728</color>
+    <color name="player_bg_dock">#D90D1222</color>
+    <color name="player_bg_dock_stroke">#24FFFFFF</color>
+    <color name="player_surface">#1AFFFFFF</color>
+    <color name="player_surface_pressed">#33FFFFFF</color>
+    <color name="player_text">#FFFFFFFF</color>
+    <color name="player_text_secondary">#B8FFFFFF</color>
+    <color name="player_text_faint">#70FFFFFF</color>
+    <color name="player_accent">#7CE7D0</color>
+    <color name="player_accent_2">#8B8CFF</color>
+    <color name="player_accent_3">#FF7AA8</color>
+    <color name="player_gradient_start">#74F2CE</color>
+    <color name="player_gradient_mid">#7C9BFF</color>
+    <color name="player_gradient_end">#B68CFF</color>
+    <color name="player_scrim">#06070F</color>
+    <color name="player_error">#FF8A9B</color>
+    <color name="player_dialog_dim">#B305070F</color>
+</resources>

@@ -44,6 +44,15 @@ class HistoryRepository(private val historyDao: HistoryDao) {
         val downloadPath: List<String>
     )
 
+    fun getItemsByIDs(ids: List<Long>) : List<HistoryItem> {
+        if (ids.isEmpty()) return emptyList()
+        val found = mutableMapOf<Long, HistoryItem>()
+        ids.chunked(500).forEach { chunks ->
+            historyDao.getAllHistoryByIDs(chunks).forEach { found[it.id] = it }
+        }
+        return ids.mapNotNull { found[it] }
+    }
+
     fun getFilteredIDs (query : String, type : String, site : String, sortType: HistorySortType, sort: SORTING, statusFilter: HistoryViewModel.HistoryStatus) : List<Long> {
         var filtered = when(sortType){
             HistorySortType.DATE ->  historyDao.getHistoryIDsSortedByTime(query, type, site, sort.toString())

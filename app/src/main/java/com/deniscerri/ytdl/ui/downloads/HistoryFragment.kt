@@ -472,8 +472,17 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
 
     override fun onCardClick(itemID: Long, filePresent: Boolean) {
         lifecycleScope.launch {
-            val item = withContext(Dispatchers.IO){
-                historyViewModel.getByID(itemID)
+            val (item, queuedItems) = withContext(Dispatchers.IO){
+                val clicked = historyViewModel.getByID(itemID)
+                val ids = if (clicked != null) {
+                    historyViewModel.getCurrentFilteredIDs(clicked.type.toString())
+                } else emptyList()
+                val queue = if (ids.isNotEmpty()) {
+                    historyViewModel.getItemsByIDs(ids).filter { item ->
+                        item.downloadPath.any { FileUtil.exists(it) }
+                    }
+                } else emptyList()
+                clicked to queue
             }
 
             UiUtil.showHistoryItemDetailsCard(item, requireActivity(), filePresent, sharedPreferences,
@@ -498,7 +507,8 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
                         Pair("type", it.type),
                         Pair("ignore_duplicates", true),
                     ))
-                }
+                },
+                queueProvider = { queuedItems }
             )
         }
     }
